@@ -309,39 +309,42 @@ private:
     return Ray(ray_origin, ray_direction, ray_time);
   }
 
-  [[nodiscard]] Color<T> ray_color(const Ray<T> &r, int depth,
+  [[nodiscard]] Color<T> ray_color(const Ray<T> &r, int maximum_depth,
                                    const Scene<T> &scene) const {
+    Color<T> throughput(1, 1, 1);
+    Ray<T> current_ray = r;
 
-    // for recursive calls, if exceeded max depth, no more light is accumilated
-    if (depth <= 0) {
-      return Color<T>(0, 0, 0);
-    }
-
+    for (int current_depth = 0; current_depth < maximum_depth;
+         ++current_depth) {
 #ifdef RAYTRACER_TRAVERSAL_STATS
-    diagnostic::QueryScope query(max_depth - depth);
+      diagnostic::QueryScope query(current_depth);
 #endif
 
-    auto interval = Interval<T>::standard();
+      const auto interval = Interval<T>::standard();
 
-    // candidate hit record - candidate because it is an optional
-    if (auto candidate_hit = scene.hit(r, interval)) {
+      if (auto hit = scene.hit(current_ray, interval)) {
+        if (auto scatter =
+                hit->material.get().scatter(current_ray, hit.value())) {
+          throughput *= scatter->attenuation;
+          current_ray = scatter->scattered;
+          continue;
+        }
 
-      // scatter candidate because some materials can absorb all of the light
-      // (optional type)
-      if (auto scatter_candidate =
-              candidate_hit->material.get().scatter(r, candidate_hit.value())) {
-        return scatter_candidate->attenuation *
-               ray_color(scatter_candidate->scattered, depth - 1, scene);
+        // The material absorbed the ray.
+        return Color<T>(0, 0, 0);
       }
 
-      return Color<T>(0, 0, 0);
+      // The ray escaped the scene, so apply the background radiance.
+      const vec3<T> unit = unit_vector(current_ray.direction());
+      const T a = T{0.5} * (unit.y() + T{1});
 
-      // return 0.5 * (candidate->normal + Color<T>(1, 1, 1));
-      // return 0.5 * ray_color(Ray(candidate->p, dir), depth - 1, world);
+      const Color<T> background =
+          (T{1} - a) * Color<T>(1, 1, 1) + a * Color<T>(0.5, 0.7, 1.0);
+
+      return throughput * background;
     }
 
-    vec3<T> unit = unit_vector(r.direction());
-    T a = 0.5 * (unit.y() + 1.0); // remaps [-1, 1] to [0,1]
-    return (1.0 - a) * Color<T>(1.0, 1.0, 1.0) + a * Color<T>(0.5, 0.7, 1.0);
+    // Depth-limit behavior.
+    return Color<T>(0, 0, 0);
   }
 };
