@@ -19,7 +19,16 @@ CompileFlags:
         - --options-file*
 ---
 If:
+    PathMatch: cpu/.*\.(cpp|h)$
+CompileFlags:
+    CompilationDatabase: build/cpu/debug
+    Compiler: g++
+    Add:
+        - -std=c++20
+---
+If:
     PathMatch: .*\.(cpp|h)$
+    PathExclude: cpu/.*
 CompileFlags:
     CompilationDatabase: build/debug
     Compiler: g++
