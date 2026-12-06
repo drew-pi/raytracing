@@ -48,12 +48,15 @@ Run:
 
 Disables optimizations and LTO, retains debugging information, and keeps assertions enabled.
 
+The final flag is to generate a `compile_commands.json` in `build/debug` which tells clangd how each source file is compiled. Without there would be editor warnings/errors.
+
 ```sh
 cmake -S . -B build/debug \
   -DCMAKE_CXX_COMPILER=g++ \
   -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g"
+  -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g" \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
 cmake --build build/debug --parallel
 ```
