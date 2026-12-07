@@ -1,7 +1,7 @@
 If:
     PathMatch: cuda/.*\.(cu|cuh)$
 CompileFlags:
-    CompilationDatabase: build/cuda
+    CompilationDatabase: build/cuda/debug
     Compiler: clang++
     Add:
         - -xcuda

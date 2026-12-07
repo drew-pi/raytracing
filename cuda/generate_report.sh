@@ -12,7 +12,7 @@ if [ "$#" -lt 1 ]; then
 fi
 
 NAME="$1"
-REPORT="${2:-$REPO_ROOT/build/cuda-profile/report.nsys-rep}"
+REPORT="${2:-$REPO_ROOT/build/cuda/profile/report.nsys-rep}"
 
 case "$NAME" in
     ""|*[!A-Za-z0-9._-]*)
@@ -76,7 +76,7 @@ fi
 
 NSYS_VERSION="$(nsys --version | head -n 1)"
 
-CMAKE_CACHE="$REPO_ROOT/build/cuda-profile/CMakeCache.txt"
+CMAKE_CACHE="$REPO_ROOT/build/cuda/profile/CMakeCache.txt"
 
 if [ -f "$CMAKE_CACHE" ]; then
     BUILD_TYPE="$(
