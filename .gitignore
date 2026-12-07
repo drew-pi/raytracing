@@ -382,6 +382,7 @@ tmbootpicker.efi
 # benchmarking
 *.data
 *.txt
+!cuda/CMakeLists.txt
 benchmark-results/
 benchmark-results/*
 benchmark_results/
