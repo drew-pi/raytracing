@@ -48,7 +48,7 @@ Run:
 
 Disables optimizations and LTO, retains debugging information, and keeps assertions enabled.
 
-The final flag generates `../build/cpu/debug/compile_commands.json`, which the repository's single `.clangd` uses for CPU files.
+Configuring with the final flag generates `../build/cpu/debug/compile_commands.json` for clangd; building is not required to create it.
 
 ```sh
 cmake -S . -B ../build/cpu/debug \

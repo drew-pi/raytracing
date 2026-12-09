@@ -2,7 +2,7 @@
 
 Run these commands from the repository root.
 
-My personal RTX 3080 Ti uses CUDA architecture `86`.
+My personal RTX 3080 Ti uses CUDA architecture `86`. With no arguments, the executable renders a 320×240, 4-sample preview to `real_scene_gpu.ppm` in the current directory; `--full` uses 2400×1800 and 768 samples.
 
 ## Debug
 
@@ -35,7 +35,9 @@ cmake --build build/cuda/debug --parallel
 ./build/cuda/debug/raytracer_cuda
 ```
 
-The build generates `build/cuda/debug/compile_commands.json` for clangd. The repository's root `.clangd` uses this database for CUDA files.
+Configuring generates `build/cuda/debug/compile_commands.json` for clangd. Standalone tests are built outside the application target and are not in this database.
+
+Run the standalone GPU tests from the repository root with `./cuda/tests/run_tests.sh`.
 
 Debug builds are for correctness work, not performance comparisons. Use the Profile or Release build for timing and Nsight measurements.
 
@@ -103,7 +105,7 @@ cmake --build build/cuda/profile --parallel
 
 ### Run with NVIDIA Nsight Systems
 
-Remove previous reports and profile the application:
+Remove previous reports and profile the default preview (append `--full` after the executable for the full scene settings):
 
 ```sh
 rm -f build/cuda/profile/report.nsys-rep
@@ -124,7 +126,7 @@ nsys stats build/cuda/profile/report.nsys-rep
 ### Generate the Markdown Report
 
 ```sh
-./cuda/generate_report.sh
+./cuda/generate_report.sh first-gpu-run
 ```
 
 # CUDA Ray Tracer
@@ -136,7 +138,12 @@ cuda/
 ├── CMakeLists.txt
 ├── README.md
 ├── generate_report.sh
-├── include/       # CUDA headers and shared device structures
+├── include/       # GPU headers
+├── tests/         # Standalone GPU tests and run_tests.sh
 └── src/
-    └── main.cu    # CUDA program entry point
+    ├── host_include/  # CPU-only BVH/material builder headers
+    ├── scenes/        # CPU scene bridge
+    ├── gpu_scene.h / gpu_scene.cu  # Upload and GPU buffers
+    ├── render.h / render.cu        # Rendering kernel and launch
+    └── main.cu        # CLI and image output
 ```

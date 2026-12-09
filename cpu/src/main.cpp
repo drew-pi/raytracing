@@ -95,9 +95,9 @@ int main() {
   // auto [camera, meshes] = create_triangle_test_scene();
   // auto [camera, meshes] = create_new_benchmark_scene();
   // auto [camera, meshes] = create_dragon_mirror_scene();
-  auto [camera, meshes] = create_dragon_cage_scene();
+  // auto [camera, meshes] = create_dragon_cage_scene();
   // auto [camera, meshes] = create_new_benchmark_scene();
-  // auto [camera, meshes] = create_real_scene();
+  auto [camera, meshes] = create_real_scene();
   //
   Scene<double> scene;
   scene.build(std::move(meshes));

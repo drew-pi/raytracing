@@ -1,5 +1,10 @@
 If:
-    PathMatch: cuda/.*\.(cu|cuh)$
+    PathMatch:
+        [
+            cuda/.*\.(cu|cuh)$,
+            cuda/include/.*\.h$,
+            cuda/src/(gpu_scene|render)\.h$,
+        ]
 CompileFlags:
     CompilationDatabase: build/cuda/debug
     Compiler: clang++
@@ -7,6 +12,10 @@ CompileFlags:
         - -xcuda
         - --cuda-gpu-arch=sm_86
         - -Wno-unknown-cuda-version
+        # CMake puts these paths in includes_CUDA.rsp, removed below for clangd.
+        - -I../../../cuda/include
+        - -I../../../cuda/src
+        - -I../../../cuda/src/scenes
     Remove:
         - -Xfatbin*
         - -gencode*
@@ -27,10 +36,19 @@ CompileFlags:
         - -std=c++20
 ---
 If:
-    PathMatch: .*\.(cpp|h)$
-    PathExclude: cpu/.*
+    PathMatch:
+        [
+            cuda/src/scenes/.*\.(cpp|h)$,
+            cuda/src/host_include/.*\.h$,
+            include/.*\.h$,
+        ]
 CompileFlags:
-    CompilationDatabase: build/debug
+    CompilationDatabase: build/cuda/debug
     Compiler: g++
     Add:
         - -std=c++20
+        - -I../../../cuda/src/host_include
+        - -I../../../include
+        - -I../../../cuda/src/scenes
+        - -isystem../../../third_party/pcg-cpp/include
+        - -isystem../../../third_party/happly
