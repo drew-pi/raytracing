@@ -1,12 +1,12 @@
 # Launch Codes
 
-Run these commands from the repository root.
+**Run these commands from `raytracer/`, the repository root—not its parent or the `cuda/` subdirectory.**
 
 My personal RTX 3080 Ti uses CUDA architecture `86`. With no arguments, the executable renders a 320×240, 4-sample preview to `real_scene_gpu.ppm` in the current directory; `--full` uses 2400×1800 and 768 samples.
 
 ## Debug
 
-Use this build while developing and checking CUDA kernel correctness. Run these commands from the repository root.
+Use this build while developing and checking CUDA kernel correctness.
 
 ### Configure
 
@@ -50,7 +50,9 @@ The release profile builds an optimized version of the CUDA ray tracer.
 ```sh
 cmake -S cuda -B build/cuda/release \
   -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CUDA_ARCHITECTURES=86
+  -DCMAKE_CUDA_ARCHITECTURES=86 \
+  '-DCMAKE_CUDA_FLAGS_RELEASE=-O3 -DNDEBUG' \
+  '-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG -march=native -fno-math-errno -fno-trapping-math'
 ```
 
 ### Build

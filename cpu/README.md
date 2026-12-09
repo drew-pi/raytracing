@@ -1,27 +1,27 @@
 # Launch Codes
 
-Run these commands from `cpu/`. Scene assets are read from `../assets/` (the mesh files must be present there); CPU build files live under `../build/cpu/`, and analysis results under `../benchmark-results/`. Run the executables and Python scripts from `cpu/` so relative asset paths resolve correctly.
+**Run these commands from `raytracer/`, the repository root—not its parent or the `cpu/` subdirectory.** Builds go under `build/cpu/`, and analysis results go under `benchmark-results/`. The render commands enter `cpu/` in a subshell so the executable finds `../assets/`, while the image is written to the repository root.
 
-CMake configures the project and generates build files for your compiler. The `cmake -S . -B ...` command selects the CPU source directory, build directory, compiler, and build options. The `cmake --build ... --parallel` command compiles and links the executables using parallel jobs.
+CMake configures the project and generates build files for your compiler. The `cmake -S cpu -B ...` command selects the CPU source directory, build directory, compiler, and build options. The `cmake --build ... --parallel` command compiles and links the executables using parallel jobs.
 
 ## Release
 
 Optimized for rendering performance, with link-time optimization (LTO) enabled.
 
 ```sh
-cmake -S . -B ../build/cpu/release \
+cmake -S cpu -B build/cpu/release \
   -DCMAKE_CXX_COMPILER=g++ \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
   -DCMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG -march=native -fno-math-errno -fno-trapping-math"
 
-cmake --build ../build/cpu/release --parallel
+cmake --build build/cpu/release --parallel
 ```
 
 Run:
 
 ```sh
-../build/cpu/release/raytracer > image.ppm
+(cd cpu && ../build/cpu/release/raytracer) > image.ppm
 ```
 
 ## Profiling
@@ -29,42 +29,42 @@ Run:
 Optimized with debugging information retained and LTO enabled.
 
 ```sh
-cmake -S . -B ../build/cpu/profile \
+cmake -S cpu -B build/cpu/profile \
   -DCMAKE_CXX_COMPILER=g++ \
   -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
   -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O3 -g -DNDEBUG -march=native -fno-math-errno -fno-trapping-math"
 
-cmake --build ../build/cpu/profile --parallel
+cmake --build build/cpu/profile --parallel
 ```
 
 Run:
 
 ```sh
-../build/cpu/profile/raytracer > image.ppm
+(cd cpu && ../build/cpu/profile/raytracer) > image.ppm
 ```
 
 ## Debug
 
 Disables optimizations and LTO, retains debugging information, and keeps assertions enabled.
 
-Configuring with the final flag generates `../build/cpu/debug/compile_commands.json` for clangd; building is not required to create it.
+Configuring with the final flag generates `build/cpu/debug/compile_commands.json` for clangd; building is not required to create it.
 
 ```sh
-cmake -S . -B ../build/cpu/debug \
+cmake -S cpu -B build/cpu/debug \
   -DCMAKE_CXX_COMPILER=g++ \
   -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
   -DCMAKE_CXX_FLAGS_DEBUG="-O0 -g" \
   -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
-cmake --build ../build/cpu/debug --parallel
+cmake --build build/cpu/debug --parallel
 ```
 
 Run:
 
 ```sh
-../build/cpu/debug/raytracer > image.ppm
+(cd cpu && ../build/cpu/debug/raytracer) > image.ppm
 ```
 
 ## Notes
@@ -82,23 +82,23 @@ Run:
 
 Configure, build, and run 10 trials.
 
-`python3 benchmark.py --runs 10`
+`python3 cpu/benchmark.py --runs 10`
 
 Reuse the existing executable.
 
-`python3 benchmark.py --runs 10 --skip-build`
+`python3 cpu/benchmark.py --runs 10 --skip-build`
 
 Change the name of the save folder
 
-`python3 benchmark.py --runs 10 --name saved-folder`
+`python3 cpu/benchmark.py --runs 10 --name saved-folder`
 
 Use a certain number of threads
 
-`python3 benchmark.py --runs 10 --name saved-folder --threads 4`
+`python3 cpu/benchmark.py --runs 10 --name saved-folder --threads 4`
 
 Do not save this run to disk
 
-`python3 benchmark.py --runs 1 --threads 1 --no-save`
+`python3 cpu/benchmark.py --runs 1 --threads 1 --no-save`
 
 ### Profiling
 
@@ -117,7 +117,7 @@ and confirm it worked (expected number is 4)
 On the profiling machine (builds, records cycles/cache misses, and serves the graphs):
 
 ```bash
-python3 profile.py
+python3 cpu/profile.py
 ```
 
 Options:
@@ -143,17 +143,17 @@ Keep both terminals running; Ctrl+C stops them. If changing the port, update bot
 Compare a new run against a saved profile:
 
 ```bash
-python3 profile.py --compare profile-BEFORE
+python3 cpu/profile.py --compare benchmark-results/profile-BEFORE
 ```
 
 Or compare two existing profiles (first is baseline):
 
 ```bash
-python3 profile.py --compare-only profile-BEFORE profile-AFTER
+python3 cpu/profile.py --compare-only benchmark-results/profile-BEFORE benchmark-results/profile-AFTER
 ```
 
 Diffs are saved in the AFTER directory, replacing previous diff files, and served automatically. Both profiles need saved folded stacks; add `--no-cache-misses` for cycles-only comparison.
 The output directory contains `cycles-diff.svg` and `cache-misses-diff.svg`, available at the same server URLs.
 Diffs use baseline widths and raw sampled weights: blue = decreased self-weight, red = increased self-weight; totals and percentage change appear above the graph. Baseline-only paths stay visible; new-only paths have zero width. This is not a direct speedup measurement.
 Use the same workload and `--skip-consecutive` setting for both profiles.
-Results are saved in `../benchmark-results/profile-*/`; cache-miss graphs are omitted when disabled.
+Results are saved in `benchmark-results/profile-*/`; cache-miss graphs are omitted when disabled.
