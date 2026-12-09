@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../grid/scalar.h"
+
 #include <cuda_check.h>
 #include <scene.h>
 
@@ -47,14 +49,14 @@ class GpuScene {
 public:
   explicit GpuScene(const real_scene::Data &data);
 
-  [[nodiscard]] Scene<double> view() const noexcept;
+  [[nodiscard]] Scene<grid::Scalar> view() const noexcept;
 
 private:
-  DeviceBuffer<point3<double>> positions_;
-  DeviceBuffer<vec3<double>> normals_;
+  DeviceBuffer<point3<grid::Scalar>> positions_;
+  DeviceBuffer<vec3<grid::Scalar>> normals_;
   DeviceBuffer<SceneTriangle> triangles_;
-  DeviceBuffer<Material<double>> materials_;
-  DeviceBuffer<BVHNode<double>> nodes_;
+  DeviceBuffer<Material<grid::Scalar>> materials_;
+  DeviceBuffer<BVHNode<grid::Scalar>> nodes_;
   DeviceBuffer<std::uint32_t> indexes_;
   std::uint32_t vertex_count_;
   std::uint32_t triangle_count_;

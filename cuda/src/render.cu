@@ -13,7 +13,7 @@
 
 namespace {
 
-__global__ void render(Camera<double> camera, Scene<double> scene, RGB8 *pixels,
+__global__ void render(Camera<grid::Scalar> camera, Scene<grid::Scalar> scene, RGB8 *pixels,
                        unsigned int *failures) {
   const std::size_t pixel =
       blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -25,7 +25,7 @@ __global__ void render(Camera<double> camera, Scene<double> scene, RGB8 *pixels,
   const int x = static_cast<int>(pixel % camera.image_width);
   const int y = static_cast<int>(pixel / camera.image_width);
   rng::State state(12345, static_cast<std::uint64_t>(pixel));
-  Color<double> color;
+  Color<grid::Scalar> color;
   if (!camera.render_pixel(x, y, scene, state, color)) {
     atomicAdd(failures, 1u);
     return;
@@ -35,7 +35,7 @@ __global__ void render(Camera<double> camera, Scene<double> scene, RGB8 *pixels,
 
 } // namespace
 
-std::vector<RGB8> render_image(const Camera<double> &camera,
+std::vector<RGB8> render_image(const Camera<grid::Scalar> &camera,
                                const GpuScene &scene) {
   const std::size_t pixel_count =
       static_cast<std::size_t>(camera.image_width) * camera.height();

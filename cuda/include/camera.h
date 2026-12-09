@@ -70,15 +70,19 @@ public:
   [[nodiscard]] __device__ bool ray_color(const Ray<T> &ray,
                                           const Scene<T> &scene,
                                           rng::State &state,
-                                          Color<T> &out) const {
+                                          Color<T> &out,
+                                          grid::Counts *stats = nullptr,
+                                          unsigned *stack_max = nullptr) const {
     Color<T> throughput(T{1}, T{1}, T{1});
     Ray<T> current_ray = ray;
     std::size_t stack[64];
 
     for (int depth = 0; depth < max_depth; ++depth) {
+      auto *bounce = stats ? &stats[depth] : nullptr;
+      if (bounce) ++bounce->rays;
       SurfaceInteraction<T> hit{};
       const auto result =
-          scene.hit(current_ray, Interval<T>::standard(), stack, 64, hit);
+          scene.hit(current_ray, Interval<T>::standard(), stack, 64, hit, bounce, stack_max);
       if (result == BVHTraversalResult::StackOverflow)
         return false;
       if (result == BVHTraversalResult::Hit) {
@@ -109,11 +113,13 @@ public:
   [[nodiscard]] __device__ bool render_pixel(int i, int j,
                                              const Scene<T> &scene,
                                              rng::State &state,
-                                             Color<T> &out) const {
+                                             Color<T> &out,
+                                          grid::Counts *stats = nullptr,
+                                          unsigned *stack_max = nullptr) const {
     Color<T> sum(T{0}, T{0}, T{0});
     for (int sample = 0; sample < samples_per_pixel; ++sample) {
       Color<T> sample_color;
-      if (!ray_color(get_ray(i, j, state), scene, state, sample_color))
+      if (!ray_color(get_ray(i, j, state), scene, state, sample_color, stats, stack_max))
         return false;
       sum += sample_color;
     }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../../grid/build_options.h"
+
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -42,6 +44,10 @@ struct Camera {
   Vector3 look_from, look_at, v_up;
 };
 
+struct Timings {
+  double scene_ms = 0, prepare_ms = 0, build_ms = 0, export_ms = 0;
+};
+
 struct Data {
   Camera camera;
   std::vector<Vector3> positions;
@@ -52,6 +58,7 @@ struct Data {
   std::vector<std::uint32_t> indexes;
 };
 
-[[nodiscard]] Data load(const std::filesystem::path &project_root);
+[[nodiscard]] Data load(const std::filesystem::path &project_root,
+                        BvhBuildOptions options = {}, Timings *timings = nullptr);
 
 } // namespace real_scene

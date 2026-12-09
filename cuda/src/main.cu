@@ -57,7 +57,7 @@ int main(int argc, char **argv) {
     std::cerr << "CPU BVH: " << data.nodes.size() << " nodes, "
               << data.triangles.size() << " triangles\n";
 
-    Camera<double> camera;
+    Camera<grid::Scalar> camera;
     camera.aspect_ratio = data.camera.aspect_ratio;
     camera.image_width =
         custom_width ? width : (full ? data.camera.image_width : width);
@@ -66,11 +66,11 @@ int main(int argc, char **argv) {
                        : (full ? data.camera.samples_per_pixel : samples);
     camera.max_depth = data.camera.max_depth;
     camera.vfov = data.camera.vfov;
-    camera.look_from = {data.camera.look_from.x, data.camera.look_from.y,
-                        data.camera.look_from.z};
-    camera.look_at = {data.camera.look_at.x, data.camera.look_at.y,
-                      data.camera.look_at.z};
-    camera.v_up = {data.camera.v_up.x, data.camera.v_up.y, data.camera.v_up.z};
+    camera.look_from = {grid::Scalar(data.camera.look_from.x), grid::Scalar(data.camera.look_from.y),
+                        grid::Scalar(data.camera.look_from.z)};
+    camera.look_at = {grid::Scalar(data.camera.look_at.x), grid::Scalar(data.camera.look_at.y),
+                      grid::Scalar(data.camera.look_at.z)};
+    camera.v_up = {grid::Scalar(data.camera.v_up.x), grid::Scalar(data.camera.v_up.y), grid::Scalar(data.camera.v_up.z)};
     camera.initialize();
 
     const GpuScene scene(data);

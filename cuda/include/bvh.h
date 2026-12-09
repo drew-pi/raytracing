@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../grid/counters.h"
+
 #include <cassert>
 #include <concepts>
 #include <cstddef>
@@ -31,7 +33,8 @@ template <std::floating_point T> struct BVH {
   // is reported rather than silently returning an incomplete closest hit.
   [[nodiscard]] __device__ BVHTraversalResult
   hit(const Ray<T> &ray, Interval<T> interval, const Mesh<T> &mesh,
-      std::size_t *stack, std::size_t stack_capacity, BVHHit<T> &out) const {
+      std::size_t *stack, std::size_t stack_capacity, BVHHit<T> &out,
+      grid::Counts *stats = nullptr, unsigned *stack_max = nullptr) const {
     if (node_count == 0)
       return BVHTraversalResult::Miss;
 
@@ -45,6 +48,7 @@ template <std::floating_point T> struct BVH {
     while (true) {
       assert(index < node_count);
       const BVHNode<T> &node = nodes[index];
+      if (stats) ++stats->box_tests;
       if (node.box.hit(ray, interval, inverse_direction)) {
         if (node.primitive_count == 0) {
           assert(node.offset < node_count && index + 1 < node_count);
@@ -61,10 +65,13 @@ template <std::floating_point T> struct BVH {
             stack[stack_size++] = right;
             index = left;
           }
+          if (stack_max && stack_size > *stack_max)
+            *stack_max = static_cast<unsigned>(stack_size);
           continue;
         }
 
         assert(node.offset + node.primitive_count <= index_count);
+        if (stats) stats->triangle_tests += node.primitive_count;
         for (std::size_t i = 0; i < node.primitive_count; ++i) {
           const std::uint32_t triangle_id = indexes[node.offset + i];
           assert(triangle_id < mesh.triangle_count);

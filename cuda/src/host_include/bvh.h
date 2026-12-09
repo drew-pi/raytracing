@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../../grid/build_options.h"
+
 #include <bound_box.h>
 #include <interactions.h>
 #include <mesh.h>
@@ -43,9 +45,9 @@ private:
   std::vector<BVHNode<T>> nodes;
   std::vector<std::uint32_t> indexes;
   static constexpr T intersection_cost = T{0.5};
-  static constexpr T traversal_cost = T{1};
+  T traversal_cost = T{1};
 
-  static constexpr size_t minimum_leaf_size = 3;
+  size_t minimum_leaf_size = 3;
 
   struct BuildPrimitive {
     BoundingBox<T> box;
@@ -459,7 +461,10 @@ public:
   BVH() = default;
 
   BVH(const std::vector<point3<T>> &positions,
-      const std::vector<SceneTriangle> &triangles) {
+      const std::vector<SceneTriangle> &triangles,
+      BvhBuildOptions options = {})
+      : traversal_cost(T(options.sah_ratio) * intersection_cost),
+        minimum_leaf_size(options.leaf_threshold) {
     assert(!triangles.empty());
     assert(triangles.size() < std::numeric_limits<std::uint32_t>::max());
 

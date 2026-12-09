@@ -17,8 +17,12 @@ template <std::floating_point T> class Scene {
 public:
   Scene() = default;
 
-  void build(std::vector<Mesh<T>> meshes) {
+  void build(std::vector<Mesh<T>> meshes, BvhBuildOptions options = {}) {
+    prepare(std::move(meshes));
+    build_bvh(options);
+  }
 
+  void prepare(std::vector<Mesh<T>> meshes) {
     // checking preconditions
     //
     constexpr std::size_t index_limit =
@@ -64,9 +68,13 @@ public:
     for (auto &mesh : meshes) {
       add_mesh(std::move(mesh));
     }
-
-    build_bvh();
   }
+
+  void build_bvh(BvhBuildOptions options = {}) {
+    _bvh = BVH<T>(positions, triangles, options);
+  }
+
+  [[nodiscard]] const BVH<T> &bvh() const noexcept { return _bvh; }
 
   [[nodiscard]] std::optional<SurfaceInteraction<T>>
   hit(const Ray<T> &ray, Interval<T> interval) const {
@@ -170,5 +178,4 @@ private:
     assert(normals.size() == positions.size());
   }
 
-  void build_bvh() { _bvh = BVH<T>(positions, triangles); }
 };

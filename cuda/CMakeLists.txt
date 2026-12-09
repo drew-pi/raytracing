@@ -33,3 +33,16 @@ target_link_libraries(raytracer_cuda PRIVATE raytracer_cuda_scene)
 target_compile_definitions(raytracer_cuda PRIVATE
     RAYTRACER_PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
+
+set(RAYTRACER_GRID_PRECISION "double" CACHE STRING "Grid render/build precision")
+if(NOT RAYTRACER_GRID_PRECISION MATCHES "^(float|double)$")
+    message(FATAL_ERROR "RAYTRACER_GRID_PRECISION must be float or double")
+endif()
+add_executable(raytracer_grid_cuda src/grid_trial.cu src/gpu_scene.cu)
+target_include_directories(raytracer_grid_cuda PRIVATE include src/scenes src)
+target_link_libraries(raytracer_grid_cuda PRIVATE raytracer_cuda_scene)
+if(RAYTRACER_GRID_PRECISION STREQUAL "float")
+    foreach(target IN ITEMS raytracer_cuda_scene raytracer_cuda raytracer_grid_cuda)
+        target_compile_definitions(${target} PRIVATE RAYTRACER_GRID_FLOAT=1)
+    endforeach()
+endif()

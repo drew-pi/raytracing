@@ -7,5 +7,5 @@
 
 #include <vector>
 
-[[nodiscard]] std::vector<RGB8> render_image(const Camera<double> &camera,
+[[nodiscard]] std::vector<RGB8> render_image(const Camera<grid::Scalar> &camera,
                                              const GpuScene &scene);

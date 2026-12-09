@@ -18,7 +18,8 @@ namespace diagnostic {
 
 // Single-worker storage: initialize before rendering and read only after join.
 inline std::vector<DepthCounters> counters;
-inline DepthCounters *active_counters = nullptr;
+inline thread_local DepthCounters *active_counters = nullptr;
+inline thread_local std::vector<DepthCounters> *worker_counters = nullptr;
 
 inline void reset(int depth_count) {
   if (depth_count <= 0)
@@ -30,7 +31,7 @@ inline void reset(int depth_count) {
 class QueryScope {
 public:
   explicit QueryScope(int bounce) : previous(active_counters) {
-    active_counters = &counters.at(static_cast<std::size_t>(bounce));
+    active_counters = &(worker_counters ? *worker_counters : counters).at(static_cast<std::size_t>(bounce));
     ++active_counters->rays;
   }
 

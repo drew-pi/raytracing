@@ -18,10 +18,11 @@ template <std::floating_point T> struct Scene {
 
   [[nodiscard]] __device__ BVHTraversalResult
   hit(const Ray<T> &ray, Interval<T> interval, std::size_t *stack,
-      std::size_t stack_capacity, SurfaceInteraction<T> &out) const {
+      std::size_t stack_capacity, SurfaceInteraction<T> &out,
+      grid::Counts *stats = nullptr, unsigned *stack_max = nullptr) const {
     BVHHit<T> candidate{};
     const auto result =
-        bvh.hit(ray, interval, mesh, stack, stack_capacity, candidate);
+        bvh.hit(ray, interval, mesh, stack, stack_capacity, candidate, stats, stack_max);
     if (result != BVHTraversalResult::Hit)
       return result;
 

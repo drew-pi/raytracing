@@ -133,11 +133,14 @@ public:
     std::clog << "\rDone.                   \n";
   }
 
-  [[nodiscard]] Color<T> render_checksum(const Scene<T> &scene,
-                                         const int thread_count,
-                                         bool show_progress = false) {
+  [[nodiscard]] std::vector<Color<T>> render_pixels(
+      const Scene<T> &scene, int thread_count, bool show_progress = false
 #ifdef RAYTRACER_TRAVERSAL_STATS
-    if (thread_count != 1)
+      , std::vector<std::vector<DepthCounters>> *stats = nullptr
+#endif
+      ) {
+#ifdef RAYTRACER_TRAVERSAL_STATS
+    if (!stats && thread_count != 1)
       throw std::invalid_argument("Diagnostic rendering requires one worker");
 #endif
     assert(thread_count > 0);
@@ -161,6 +164,10 @@ public:
     // thread work
     auto worker = [&](size_t worker_id) {
       rng::seed(12345, worker_id);
+#ifdef RAYTRACER_TRAVERSAL_STATS
+      if (stats)
+        diagnostic::worker_counters = &(*stats)[worker_id];
+#endif
 
       while (true) {
         // Claim a unique tile.
@@ -172,6 +179,10 @@ public:
         const int column = static_cast<int>(tile % tile_columns);
         const int row = static_cast<int>(tile / tile_columns);
 
+#ifdef RAYTRACER_TRAVERSAL_STATS
+        if (stats)
+          rng::seed(12345, tile);
+#endif
         render_tile(column, row, scene, buffer);
         completed_tiles.fetch_add(1, std::memory_order_relaxed);
       }
@@ -200,12 +211,16 @@ public:
     for (auto &thread : workers)
       thread.join();
 
-    // checksum
+    return buffer;
+  }
+
+  [[nodiscard]] Color<T> render_checksum(const Scene<T> &scene,
+                                         int thread_count,
+                                         bool show_progress = false) {
+    const auto pixels = render_pixels(scene, thread_count, show_progress);
     Color<T> checksum(0, 0, 0);
-
-    for (const auto &pixel : buffer)
+    for (const auto &pixel : pixels)
       checksum += pixel;
-
     return checksum;
   }
 
