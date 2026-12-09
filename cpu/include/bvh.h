@@ -43,7 +43,7 @@ private:
   std::vector<BVHNode<T>> nodes;
   std::vector<std::uint32_t> indexes;
   static constexpr T intersection_cost = T{0.5};
-  static constexpr T traversal_cost = T{1};
+  static constexpr T traversal_cost = intersection_cost;
 
   static constexpr size_t minimum_leaf_size = 3;
 

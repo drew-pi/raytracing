@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <concepts>
 #include <filesystem>
 #include <memory>
 #include <stdexcept>
@@ -18,16 +19,17 @@
 #include <vec3.h>
 
 // project_root is the directory containing assets/, not the assets/ directory.
-[[nodiscard]] inline std::tuple<Camera<double>, std::vector<Mesh<double>>>
+template <std::floating_point T = double>
+[[nodiscard]] inline std::tuple<Camera<T>, std::vector<Mesh<T>>>
 create_real_scene(const std::filesystem::path &project_root = "..") {
-  using Point = point3<double>;
-  using Colour = Color<double>;
+  using Point = point3<T>;
+  using Colour = Color<T>;
 
   // Imported meshes have private buffers and no transform API. Rebuild through
   // the public constructor after centering and applying a uniform positive
   // scale.
-  const auto place_mesh = [](Mesh<double> mesh, const Point &center,
-                             double longest_extent, bool stand_on_floor = false,
+  const auto place_mesh = [](Mesh<T> mesh, const Point &center,
+                             T longest_extent, bool stand_on_floor = false,
                              bool face_forward = false) {
     std::vector<Point> positions;
     positions.reserve(mesh.vertex_count());
@@ -53,16 +55,16 @@ create_real_scene(const std::filesystem::path &project_root = "..") {
     }
 
     const auto extent = maximum - minimum;
-    const double source_extent = std::max({extent[0], extent[1], extent[2]});
+    const T source_extent = std::max({extent[0], extent[1], extent[2]});
     if (!std::isfinite(source_extent) || source_extent <= 0.0) {
       throw std::runtime_error("Real scene: mesh has invalid bounds");
     }
-    Point source_center = 0.5 * minimum + 0.5 * maximum;
+    Point source_center = T{0.5} * minimum + T{0.5} * maximum;
     // Anchor the lowest vertex to center.y() when placing a grounded model.
     if (stand_on_floor) {
       source_center[1] = minimum[1];
     }
-    const double scale = longest_extent / source_extent;
+    const T scale = longest_extent / source_extent;
     for (auto &position : positions) {
       position = center + scale * (position - source_center);
     }
@@ -78,13 +80,13 @@ create_real_scene(const std::filesystem::path &project_root = "..") {
     }
 
     // load_ply currently supplies no vertex normals, so retain flat shading.
-    return Mesh<double>{std::move(positions),
+    return Mesh<T>{std::move(positions),
                         {},
                         std::move(triangles),
                         std::move(mesh).move_material()};
   };
 
-  std::vector<Mesh<double>> meshes;
+  std::vector<Mesh<T>> meshes;
   meshes.reserve(2);
 
   // meshes.push_back(place_mesh(
@@ -100,18 +102,18 @@ create_real_scene(const std::filesystem::path &project_root = "..") {
   //     Point(1.6, 0.0, 0.0), 2.4));
 
   meshes.push_back(
-      place_mesh(load_ply<double>(project_root / "assets/xyzrgb_dragon.ply",
-                                  std::make_unique<Lambertian<double>>(
+      place_mesh(load_ply<T>(project_root / "assets/xyzrgb_dragon.ply",
+                                  std::make_unique<Lambertian<T>>(
                                       Colour(0.24, 0.55, 0.38))),
                  Point(0.0, 0.0, 0.0), 6.0, true, true));
 
   // A closed slab supplies both entry and exit boundaries for glass refraction.
   // Its upper face is y = 0, exactly where the dragon's lowest vertex rests.
-  meshes.push_back(make_aligned_box<double>(
+  meshes.push_back(make_aligned_box<T>(
       Point(-12.0, -0.25, -12.0), Point(12.0, 0.0, 12.0),
-      std::make_unique<Dielectric<double>>(1.5)));
+      std::make_unique<Dielectric<T>>(1.5)));
 
-  Camera<double> camera;
+  Camera<T> camera;
   camera.aspect_ratio = 4.0 / 3.0;
   camera.image_width = 2400;
   camera.samples_per_pixel = 768;
@@ -119,7 +121,7 @@ create_real_scene(const std::filesystem::path &project_root = "..") {
   camera.vfov = 40;
   camera.look_from = Point(0.0, 4.0, 11.0);
   camera.look_at = Point(0.0, 1.5, 0.0);
-  camera.v_up = vec3<double>(0.0, 1.0, 0.0);
+  camera.v_up = vec3<T>(0.0, 1.0, 0.0);
 
   return std::make_tuple(std::move(camera), std::move(meshes));
 }

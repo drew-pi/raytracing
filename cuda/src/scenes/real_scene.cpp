@@ -16,25 +16,29 @@
 namespace real_scene {
 namespace {
 
-Vector3 export_vector(const vec3<double> &v) { return {v.x(), v.y(), v.z()}; }
+template <std::floating_point T> Vector3<T> export_vector(const vec3<T> &v) {
+  return {v.x(), v.y(), v.z()};
+}
 
-Material export_material(const ::Material<double> &material) {
-  if (const auto *m = dynamic_cast<const Lambertian<double> *>(&material))
-    return {MaterialType::Lambertian, export_vector(m->export_albedo()), 1.0};
-  if (const auto *m = dynamic_cast<const Dielectric<double> *>(&material))
+template <std::floating_point T>
+Material<T> export_material(const ::Material<T> &material) {
+  if (const auto *m = dynamic_cast<const Lambertian<T> *>(&material))
+    return {MaterialType::Lambertian, export_vector(m->export_albedo()), T{1}};
+  if (const auto *m = dynamic_cast<const Dielectric<T> *>(&material))
     return {MaterialType::Dielectric,
-            {1.0, 1.0, 1.0},
+            {T{1}, T{1}, T{1}},
             m->export_refractive_index()};
-  if (const auto *m = dynamic_cast<const Metal<double> *>(&material))
-    return {MaterialType::Metal, export_vector(m->export_albedo()), 1.0};
+  if (const auto *m = dynamic_cast<const Metal<T> *>(&material))
+    return {MaterialType::Metal, export_vector(m->export_albedo()), T{1}};
   throw std::runtime_error("real_scene: unsupported CPU material type");
 }
 
 } // namespace
 
-Data load(const std::filesystem::path &project_root) {
-  auto [camera, meshes] = create_real_scene(project_root);
-  Data result{};
+template <std::floating_point T>
+Data<T> load(const std::filesystem::path &project_root) {
+  auto [camera, meshes] = create_real_scene<T>(project_root);
+  Data<T> result{};
   result.camera = {camera.aspect_ratio,
                    camera.image_width,
                    camera.samples_per_pixel,
@@ -44,8 +48,8 @@ Data load(const std::filesystem::path &project_root) {
                    export_vector(camera.look_at),
                    export_vector(camera.v_up)};
 
-  std::vector<point3<double>> positions;
-  std::vector<vec3<double>> normals;
+  std::vector<point3<T>> positions;
+  std::vector<vec3<T>> normals;
   std::vector<SceneTriangle> triangles;
   for (auto &mesh : meshes) {
     if (positions.size() + mesh.vertex_count() >=
@@ -69,7 +73,7 @@ Data load(const std::filesystem::path &project_root) {
 
   // The BVH is constructed entirely on the CPU using the same algorithm as
   // the CPU renderer. Only its flattened traversal data is sent to CUDA.
-  BVH<double> bvh(positions, triangles);
+  BVH<T> bvh(positions, triangles);
   result.positions.reserve(positions.size());
   result.normals.reserve(normals.size());
   result.triangles.reserve(triangles.size());
@@ -94,5 +98,8 @@ Data load(const std::filesystem::path &project_root) {
   result.indexes = bvh.export_indexes();
   return result;
 }
+
+template Data<float> load(const std::filesystem::path &);
+template Data<double> load(const std::filesystem::path &);
 
 } // namespace real_scene

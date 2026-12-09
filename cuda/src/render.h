@@ -7,5 +7,6 @@
 
 #include <vector>
 
-[[nodiscard]] std::vector<RGB8> render_image(const Camera<double> &camera,
-                                             const GpuScene &scene);
+template <std::floating_point T>
+[[nodiscard]] std::vector<RGB8> render_image(const Camera<T> &camera,
+                                             const GpuScene<T> &scene);

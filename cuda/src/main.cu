@@ -23,6 +23,7 @@ int positive_int(const char *value) {
 } // namespace
 
 int main(int argc, char **argv) {
+  using RenderScalar = float;
   try {
     int width = 320;
     int samples = 4;
@@ -53,11 +54,11 @@ int main(int argc, char **argv) {
     }
 
     std::cerr << "Loading forward-facing dragon and glass scene on CPU...\n";
-    const auto data = real_scene::load(RAYTRACER_PROJECT_ROOT);
+    const auto data = real_scene::load<RenderScalar>(RAYTRACER_PROJECT_ROOT);
     std::cerr << "CPU BVH: " << data.nodes.size() << " nodes, "
               << data.triangles.size() << " triangles\n";
 
-    Camera<double> camera;
+    Camera<RenderScalar> camera;
     camera.aspect_ratio = data.camera.aspect_ratio;
     camera.image_width =
         custom_width ? width : (full ? data.camera.image_width : width);

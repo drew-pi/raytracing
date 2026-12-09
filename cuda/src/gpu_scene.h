@@ -5,6 +5,7 @@
 
 #include <cuda_runtime.h>
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -12,7 +13,7 @@
 #include <vector>
 
 namespace real_scene {
-struct Data;
+template <std::floating_point T> struct Data;
 }
 
 template <typename T> class DeviceBuffer {
@@ -43,18 +44,18 @@ private:
   T *data_ = nullptr;
 };
 
-class GpuScene {
+template <std::floating_point T> class GpuScene {
 public:
-  explicit GpuScene(const real_scene::Data &data);
+  explicit GpuScene(const real_scene::Data<T> &data);
 
-  [[nodiscard]] Scene<double> view() const noexcept;
+  [[nodiscard]] Scene<T> view() const noexcept;
 
 private:
-  DeviceBuffer<point3<double>> positions_;
-  DeviceBuffer<vec3<double>> normals_;
+  DeviceBuffer<point3<T>> positions_;
+  DeviceBuffer<vec3<T>> normals_;
   DeviceBuffer<SceneTriangle> triangles_;
-  DeviceBuffer<Material<double>> materials_;
-  DeviceBuffer<BVHNode<double>> nodes_;
+  DeviceBuffer<Material<T>> materials_;
+  DeviceBuffer<BVHNode<T>> nodes_;
   DeviceBuffer<std::uint32_t> indexes_;
   std::uint32_t vertex_count_;
   std::uint32_t triangle_count_;

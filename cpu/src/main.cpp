@@ -97,9 +97,9 @@ int main() {
   // auto [camera, meshes] = create_dragon_mirror_scene();
   // auto [camera, meshes] = create_dragon_cage_scene();
   // auto [camera, meshes] = create_new_benchmark_scene();
-  auto [camera, meshes] = create_real_scene();
-  //
-  Scene<double> scene;
+  using RenderScalar = float;
+  auto [camera, meshes] = create_real_scene<RenderScalar>();
+  Scene<RenderScalar> scene;
   scene.build(std::move(meshes));
   camera.render_multi_thread(scene, thread_count);
 }

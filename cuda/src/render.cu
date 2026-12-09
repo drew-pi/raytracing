@@ -13,7 +13,8 @@
 
 namespace {
 
-__global__ void render(Camera<double> camera, Scene<double> scene, RGB8 *pixels,
+template <std::floating_point T>
+__global__ void render(Camera<T> camera, Scene<T> scene, RGB8 *pixels,
                        unsigned int *failures) {
   const std::size_t pixel =
       blockIdx.x * static_cast<std::size_t>(blockDim.x) + threadIdx.x;
@@ -25,7 +26,7 @@ __global__ void render(Camera<double> camera, Scene<double> scene, RGB8 *pixels,
   const int x = static_cast<int>(pixel % camera.image_width);
   const int y = static_cast<int>(pixel / camera.image_width);
   rng::State state(12345, static_cast<std::uint64_t>(pixel));
-  Color<double> color;
+  Color<T> color;
   if (!camera.render_pixel(x, y, scene, state, color)) {
     atomicAdd(failures, 1u);
     return;
@@ -35,8 +36,9 @@ __global__ void render(Camera<double> camera, Scene<double> scene, RGB8 *pixels,
 
 } // namespace
 
-std::vector<RGB8> render_image(const Camera<double> &camera,
-                               const GpuScene &scene) {
+template <std::floating_point T>
+std::vector<RGB8> render_image(const Camera<T> &camera,
+                               const GpuScene<T> &scene) {
   const std::size_t pixel_count =
       static_cast<std::size_t>(camera.image_width) * camera.height();
   DeviceBuffer<RGB8> gpu_pixels(pixel_count);
@@ -48,8 +50,8 @@ std::vector<RGB8> render_image(const Camera<double> &camera,
       static_cast<unsigned int>((pixel_count + threads - 1) / threads);
   std::cerr << "Rendering " << camera.image_width << 'x' << camera.height()
             << " at " << camera.samples_per_pixel << " spp on GPU...\n";
-  render<<<blocks, threads>>>(camera, scene.view(), gpu_pixels.get(),
-                              gpu_failures.get());
+  render<T><<<blocks, threads>>>(camera, scene.view(), gpu_pixels.get(),
+                                 gpu_failures.get());
   CUDA_CHECK(cudaGetLastError());
   CUDA_CHECK(cudaDeviceSynchronize());
 
@@ -65,3 +67,8 @@ std::vector<RGB8> render_image(const Camera<double> &camera,
                         pixel_count * sizeof(RGB8), cudaMemcpyDeviceToHost));
   return pixels;
 }
+
+template std::vector<RGB8> render_image(const Camera<float> &,
+                                        const GpuScene<float> &);
+template std::vector<RGB8> render_image(const Camera<double> &,
+                                        const GpuScene<double> &);

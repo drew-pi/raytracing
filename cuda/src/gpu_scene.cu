@@ -6,7 +6,8 @@
 #include <stdexcept>
 #include <vector>
 
-GpuScene::GpuScene(const real_scene::Data &data)
+template <std::floating_point T>
+GpuScene<T>::GpuScene(const real_scene::Data<T> &data)
     : positions_(data.positions.size()), normals_(data.normals.size()),
       triangles_(data.triangles.size()), materials_(data.materials.size()),
       nodes_(data.nodes.size()), indexes_(data.indexes.size()),
@@ -21,11 +22,11 @@ GpuScene::GpuScene(const real_scene::Data &data)
   triangle_count_ = static_cast<std::uint32_t>(data.triangles.size());
   material_count_ = static_cast<std::uint32_t>(data.materials.size());
 
-  std::vector<point3<double>> positions;
-  std::vector<vec3<double>> normals;
+  std::vector<point3<T>> positions;
+  std::vector<vec3<T>> normals;
   std::vector<SceneTriangle> triangles;
-  std::vector<Material<double>> materials;
-  std::vector<BVHNode<double>> nodes;
+  std::vector<Material<T>> materials;
+  std::vector<BVHNode<T>> nodes;
   positions.reserve(data.positions.size());
   normals.reserve(data.normals.size());
   triangles.reserve(data.triangles.size());
@@ -42,21 +43,21 @@ GpuScene::GpuScene(const real_scene::Data &data)
     switch (m.type) {
     case real_scene::MaterialType::Lambertian:
       materials.push_back(
-          Material<double>::lambertian({m.albedo.x, m.albedo.y, m.albedo.z}));
+          Material<T>::lambertian({m.albedo.x, m.albedo.y, m.albedo.z}));
       break;
     case real_scene::MaterialType::Dielectric:
-      materials.push_back(Material<double>::dielectric(m.refractive_index));
+      materials.push_back(Material<T>::dielectric(m.refractive_index));
       break;
     case real_scene::MaterialType::Metal:
       materials.push_back(
-          Material<double>::metal({m.albedo.x, m.albedo.y, m.albedo.z}));
+          Material<T>::metal({m.albedo.x, m.albedo.y, m.albedo.z}));
       break;
     }
   }
   for (const auto &n : data.nodes)
-    nodes.push_back({BoundingBox<double>({n.minimum[0], n.maximum[0]},
-                                         {n.minimum[1], n.maximum[1]},
-                                         {n.minimum[2], n.maximum[2]}),
+    nodes.push_back({BoundingBox<T>({n.minimum[0], n.maximum[0]},
+                                    {n.minimum[1], n.maximum[1]},
+                                    {n.minimum[2], n.maximum[2]}),
                      n.offset, n.primitive_count, n.split_axis});
 
   positions_.upload(positions);
@@ -67,10 +68,13 @@ GpuScene::GpuScene(const real_scene::Data &data)
   indexes_.upload(data.indexes);
 }
 
-Scene<double> GpuScene::view() const noexcept {
+template <std::floating_point T> Scene<T> GpuScene<T>::view() const noexcept {
   return {{positions_.get(), normals_.get(), triangles_.get(), vertex_count_,
            triangle_count_},
           materials_.get(),
           material_count_,
           {nodes_.get(), node_count_, indexes_.get(), index_count_}};
 }
+
+template class GpuScene<float>;
+template class GpuScene<double>;
