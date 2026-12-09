@@ -98,7 +98,8 @@ int main() {
   // auto [camera, meshes] = create_dragon_cage_scene();
   // auto [camera, meshes] = create_new_benchmark_scene();
   using RenderScalar = float;
-  auto [camera, meshes] = create_real_scene<RenderScalar>();
+  auto [camera, meshes] =
+      create_real_scene<RenderScalar>(RAYTRACER_PROJECT_ROOT);
   Scene<RenderScalar> scene;
   scene.build(std::move(meshes));
   camera.render_multi_thread(scene, thread_count);

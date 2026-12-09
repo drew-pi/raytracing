@@ -1,6 +1,6 @@
 # Launch Codes
 
-**Run these commands from `raytracer/`, the repository root—not its parent or the `cpu/` subdirectory.** Builds go under `build/cpu/`, and analysis results go under `benchmark-results/`. The render commands enter `cpu/` in a subshell so the executable finds `../assets/`, while the image is written to the repository root.
+**Run these commands from `raytracer/`, the repository root—not its parent or the `cpu/` subdirectory.** Builds go under `build/cpu/`, and analysis results go under `benchmark-results/`. The executable finds `assets/` using the repository path configured by CMake.
 
 CMake configures the project and generates build files for your compiler. The `cmake -S cpu -B ...` command selects the CPU source directory, build directory, compiler, and build options. The `cmake --build ... --parallel` command compiles and links the executables using parallel jobs.
 
@@ -21,7 +21,7 @@ cmake --build build/cpu/release --parallel
 Run:
 
 ```sh
-(cd cpu && ../build/cpu/release/raytracer) > image.ppm
+./build/cpu/release/raytracer > image.ppm
 ```
 
 ## Profiling
@@ -41,7 +41,7 @@ cmake --build build/cpu/profile --parallel
 Run:
 
 ```sh
-(cd cpu && ../build/cpu/profile/raytracer) > image.ppm
+./build/cpu/profile/raytracer > image.ppm
 ```
 
 ## Debug
@@ -64,7 +64,7 @@ cmake --build build/cpu/debug --parallel
 Run:
 
 ```sh
-(cd cpu && ../build/cpu/debug/raytracer) > image.ppm
+./build/cpu/debug/raytracer > image.ppm
 ```
 
 ## Notes
